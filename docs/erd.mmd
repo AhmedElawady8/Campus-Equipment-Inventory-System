@@ -1,0 +1,13 @@
+erDiagram
+    STORES ||--o{ INVENTORY : holds
+    EQUIPMENT ||--o{ INVENTORY : describes
+    EQUIPMENT ||--o{ TRANSFERS : transferred_item
+    STORES ||--o{ TRANSFERS : source_store
+    STORES ||--o{ TRANSFERS : destination_store
+    STORES ||--o{ STOCK_HISTORY : has_changes
+    EQUIPMENT ||--o{ STOCK_HISTORY : tracks
+    STORES { int StoreID PK varchar StoreName varchar City }
+    EQUIPMENT { int EquipmentID PK varchar EquipmentName decimal UnitCost }
+    INVENTORY { int StoreID PK, FK int EquipmentID PK, FK int Quantity }
+    TRANSFERS { int TransferID PK int EquipmentID FK int SourceStoreID FK int DestinationStoreID FK int Quantity datetime2 CreatedAt }
+    STOCK_HISTORY { int HistoryID PK int StoreID FK int EquipmentID FK int OldQuantity int NewQuantity datetime2 ChangedAt }

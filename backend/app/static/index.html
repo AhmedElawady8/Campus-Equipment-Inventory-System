@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1b2a"><title>Campus Inventory | Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">CI</div><div><div class="brand-name">Campus<span>Inventory</span></div><div class="brand-caption">MANAGEMENT SYSTEM</div></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-page="overview"><span class="nav-icon">▦</span> Overview</button>
+      <button class="nav-item" data-page="inventory"><span class="nav-icon">▤</span> Inventory</button>
+      <button class="nav-item" data-page="transfers"><span class="nav-icon">⇄</span> Transfers</button>
+      <button class="nav-item" data-page="history"><span class="nav-icon">◷</span> Stock history</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="side-status"><span class="status-dot"></span><span id="connectionText">Checking database</span></div><div class="sidebar-foot">SQL SERVER · FASTAPI</div></div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar"><div><div class="eyebrow">CAMPUS OPERATIONS / INVENTORY</div><h1 id="pageTitle">Overview</h1></div><div class="topbar-right"><div class="date-chip" id="todayLabel">Today</div><div class="avatar">CI</div></div></header>
+
+    <section class="page active" id="page-overview">
+      <div class="welcome-panel"><div><div class="welcome-kicker">INVENTORY CONTROL CENTER</div><h2>Know your stock.<br><span>Move it with confidence.</span></h2><p>Monitor campus inventory, manage stock transfers, and keep every quantity change traceable.</p></div><div class="welcome-art" aria-hidden="true"><div class="art-ring"></div><div class="art-box box-one">▤</div><div class="art-box box-two">⇄</div><div class="art-box box-three">✓</div></div></div>
+      <div class="section-heading"><div><h3>Operational snapshot</h3><p>Live totals from your SQL Server database</p></div><button class="button button-ghost" id="refreshButton">↻ Refresh data</button></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">▣</span><span class="stat-tag">LOCATIONS</span></div><div class="stat-value" id="storeCount">—</div><div class="stat-label">Active stores</div></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon violet">◇</span><span class="stat-tag">CATALOG</span></div><div class="stat-value" id="equipmentCount">—</div><div class="stat-label">Equipment types</div></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon teal">▤</span><span class="stat-tag">ON HAND</span></div><div class="stat-value" id="totalUnits">—</div><div class="stat-label">Total units in stock</div></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon amber">↗</span><span class="stat-tag">VALUATION</span></div><div class="stat-value money" id="inventoryValue">—</div><div class="stat-label">Total inventory value</div></article>
+      </div>
+      <div class="content-grid">
+        <section class="panel"><div class="panel-heading"><div><h3>Inventory value by store</h3><p>Calculated using the Q5 scalar function</p></div><span class="mini-badge">EGP</span></div><div id="storeValueBars" class="bar-list"><div class="empty-state">Loading store values…</div></div></section>
+        <section class="panel"><div class="panel-heading"><div><h3>Quick actions</h3><p>Common inventory operations</p></div></div>
+          <button class="action-card" data-go="transfers"><span class="action-symbol transfer-symbol">⇄</span><span><strong>Transfer stock</strong><small>Move units between two stores</small></span><span class="action-arrow">→</span></button>
+          <button class="action-card" data-go="inventory"><span class="action-symbol carton-symbol">＋</span><span><strong>Add cartons</strong><small>Add 12 units per carton</small></span><span class="action-arrow">→</span></button>
+          <button class="action-card" data-go="history"><span class="action-symbol history-symbol">◷</span><span><strong>Review stock history</strong><small>Inspect recorded quantity changes</small></span><span class="action-arrow">→</span></button>
+        </section>
+      </div>
+      <section class="panel table-panel"><div class="panel-heading"><div><h3>Recent transfers</h3><p>Latest stock movements across campus stores</p></div><button class="text-button" data-go="transfers">View all →</button></div><div class="table-wrap"><table><thead><tr><th>TRANSFER</th><th>EQUIPMENT</th><th>FROM</th><th>TO</th><th>QUANTITY</th><th>DATE</th></tr></thead><tbody id="recentTransfersBody"><tr><td colspan="6" class="empty-cell">Loading…</td></tr></tbody></table></div></section>
+    </section>
+
+    <section class="page" id="page-inventory">
+      <div class="section-heading page-intro"><div><h3>Inventory register</h3><p>Browse stock by store and equipment item.</p></div><span class="mini-badge">LIVE DATA</span></div>
+      <section class="panel"><div class="filter-row"><label>Store<select id="inventoryStoreFilter"><option value="">All stores</option></select></label><label>Equipment<select id="inventoryEquipmentFilter"><option value="">All equipment</option></select></label><button class="button button-primary" id="applyInventoryFilters">Apply filters</button><button class="button button-ghost" id="clearInventoryFilters">Clear</button></div>
+        <div class="table-wrap"><table><thead><tr><th>STORE</th><th>EQUIPMENT</th><th>QUANTITY</th><th>UNIT COST</th><th>STOCK VALUE</th></tr></thead><tbody id="inventoryBody"><tr><td colspan="5" class="empty-cell">Loading…</td></tr></tbody></table></div></section>
+      <div class="section-heading page-intro"><div><h3>Add cartons</h3><p>Uses the Q7 stored procedure. Each carton contains 12 units.</p></div></div>
+      <section class="panel form-panel"><form id="cartonForm" class="form-grid"><label>Store<select id="cartonStore" required></select></label><label>Equipment<select id="cartonEquipment" required></select></label><label>Number of cartons<input id="cartonCount" type="number" min="1" max="5" value="1" required></label><div class="form-submit"><button class="button button-primary" type="submit">＋ Add cartons</button></div></form><p class="form-hint">Allowed range: 1–5 cartons. The database procedure validates the existing inventory record.</p></section>
+    </section>
+
+    <section class="page" id="page-transfers">
+      <div class="section-heading page-intro"><div><h3>Stock transfers</h3><p>Move stock between existing inventory records with transaction safety.</p></div><span class="mini-badge">ATOMIC TRANSFER</span></div>
+      <section class="panel form-panel"><div class="panel-heading"><div><h3>Create a transfer</h3><p>All steps succeed together or the database rolls them back.</p></div><span class="secure-badge">✓ Transaction protected</span></div>
+        <form id="transferForm" class="form-grid"><label>Equipment<select id="transferEquipment" required></select></label><label>Source store<select id="sourceStore" required></select></label><label>Destination store<select id="destinationStore" required></select></label><label>Quantity<input id="transferQuantity" type="number" min="1" step="1" placeholder="e.g. 20" required></label><div class="form-submit"><button class="button button-primary" type="submit">⇄ Confirm transfer</button></div></form>
+        <p class="form-hint">Source and destination must differ, both inventory rows must exist, and source stock must be sufficient.</p></section>
+      <section class="panel table-panel"><div class="panel-heading"><div><h3>Transfer ledger</h3><p>Recorded transfer transactions</p></div><span class="mini-badge">LATEST 200</span></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>EQUIPMENT</th><th>FROM</th><th>TO</th><th>QUANTITY</th><th>DATE</th></tr></thead><tbody id="transfersBody"><tr><td colspan="6" class="empty-cell">Loading…</td></tr></tbody></table></div></section>
+    </section>
+
+    <section class="page" id="page-history"><div class="section-heading page-intro"><div><h3>Stock history</h3><p>Every actual quantity change recorded by the Q8 trigger.</p></div><span class="mini-badge">AUDIT TRAIL</span></div>
+      <section class="panel table-panel"><div class="panel-heading"><div><h3>Quantity change log</h3><p>Old quantity compared with new quantity</p></div><span class="mini-badge">LATEST 200</span></div><div class="table-wrap"><table><thead><tr><th>HISTORY ID</th><th>STORE</th><th>EQUIPMENT</th><th>OLD QTY</th><th>NEW QTY</th><th>CHANGE</th><th>DATE</th></tr></thead><tbody id="historyBody"><tr><td colspan="7" class="empty-cell">Loading…</td></tr></tbody></table></div></section>
+    </section>
+    <footer class="app-footer"><span>Campus Equipment Inventory Management</span><span>SQL Server · FastAPI · Q1–Q10</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body></html>
